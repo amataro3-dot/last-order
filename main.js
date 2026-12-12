@@ -1,7 +1,7 @@
 // LAST ORDER 画面の切りかえ・ひとり練習(CPU)・対戦(ルーム)
-import * as R from './rules.js?v=2';
-import { NODES, COP_STARTS } from './map.js?v=2';
-import { mapSvg, VIEW } from './draw.js?v=2';
+import * as R from './rules.js?v=3';
+import { NODES, COP_STARTS } from './map.js?v=3';
+import { mapSvg, viewFor } from './draw.js?v=3';
 
 const $ = id => document.getElementById(id);
 const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }, del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
@@ -31,7 +31,15 @@ function seg(el, items, cur, onPick, dis) {
 //  g: { turn, cops, log, over, thief(怪盗と結果のときだけ) }、mine: 自分が動かすコマの番号、labels: コマの名前
 let V = null;
 let sel = null;   // 選んでいるもの(怪盗: { moves, dis, dbl, pend }・刑事: { piece, tg, sent })
-const $map = $('map'); $map.setAttribute('viewBox', VIEW);
+const $map = $('map');
+// 地図は、空いている場所いっぱいに描く(画面の形に合わせてマスの位置をのばす)
+function drawMap(o) {
+  const r = document.querySelector('.mapwrap').getBoundingClientRect();
+  const size = { w: Math.round(r.width), h: Math.round(r.height) };
+  $map.setAttribute('viewBox', viewFor(size));
+  $map.innerHTML = mapSvg({ ...o, size });
+}
+addEventListener('resize', () => { if (!V) return; if (RP) drawReplay(); else renderGame(); });
 
 function newSel() {
   sel = V?.role === 'thief' ? { moves: [], dis: false, dbl: false, pend: null } : { piece: V?.mine?.[0] ?? 0, tg: {}, sent: false };
@@ -80,14 +88,12 @@ function renderGame() {
       const t = sel.tg[sel.piece]; if (t && t !== 'stay') { o.rings.push(t); o.sel = t; }
     }
   }
-  $map.innerHTML = mapSvg(o);
-  // ステッカー
-  const st = $('sticker');
-  if (V.phase === 'start' && th) { st.hidden = false; st.textContent = '🤫 刑事には見えません'; }
-  else if (V.phase !== 'over' && g.turn) {
-    const nr = nextReveal(g.turn); st.hidden = !nr;
-    st.textContent = nr === g.turn ? (th ? '⚠ このターンは姿が見える！' : '👀 このターン、怪盗の姿が見える！') : `👀 次に姿が見えるのは ${nr} ターン目`;
-  } else st.hidden = true;
+  drawMap(o);
+  // 次に姿が見えるターン(記録のメモの見出しに出す)
+  $('sticker').hidden = true;
+  V.stk = '';
+  if (V.phase === 'start' && th) V.stk = '🤫 刑事には見えない';
+  else if (V.phase !== 'over' && g.turn) { const nr = nextReveal(g.turn); if (nr) V.stk = nr === g.turn ? '👀 このターン姿が見える' : `👀 ${nr}ターン目に見える`; }
   renderMemo(); renderTick(); renderBar();
 }
 function renderTurnBox() {
@@ -102,7 +108,7 @@ function renderMemo() {
   const g = V.g, th = V.role === 'thief';
   const stepsBy = {};
   if (th && g.thief) for (const s of g.thief.steps) (stepsBy[s.turn] ||= []).push(s);
-  let h = `<h3>${th ? '🐾 あなたの足あと' : '🔴 怪盗の記録'}</h3><ol>`;
+  let h = `<h3><span>${th ? '🐾 あなたの足あと' : '🔴 怪盗の記録'}</span>${V.stk ? `<em>${V.stk}</em>` : ''}</h3><ol>`;
   for (const e of g.log) {
     const icons = e.trs.map(t => R.TR_ICON[t]).join('');
     let txt;
@@ -138,6 +144,10 @@ function renderTick() {
   else el.innerHTML = `<h3>刑事のきっぷ</h3>` + g.cops.map((c, i) => `<div class="r">${NUM[i]}<span>🚌${c.bus} 🚃${c.train}</span></div>`).join('');
 }
 function renderBar() {
+  renderBar2();
+  $('hint').hidden = !!$('chips').innerHTML;
+}
+function renderBar2() {
   const g = V.g, th = V.role === 'thief', hint = $('hint'), chips = $('chips'), btns = $('btns');
   chips.innerHTML = ''; btns.innerHTML = '';
   if (V.phase === 'over') { hint.textContent = ''; return; }
@@ -254,7 +264,7 @@ function drawReplay() {
     o.thief = route[idx].to;
     if (end && ov.win === 'cops' && ov.why === 'catch') o.stamp = ov.at;
   }
-  $map.innerHTML = mapSvg(o);
+  drawMap(o);
   $('pbar').style.width = route.length > 1 ? (idx / (route.length - 1) * 100) + '%' : '100%';
   $('pnum').textContent = route.length ? `${route[idx].turn} / ${route[route.length - 1].turn}` : '';
   $('pplay').textContent = RP.timer ? '⏸' : '▶';
@@ -350,7 +360,7 @@ let busy = false;        // 怪盗のスマホが判定している
 let lastKey = '';        // 画面の作り直しの目印
 
 async function ensureNet() {
-  if (!net) net = await import('./net.js?v=2');
+  if (!net) net = await import('./net.js?v=3');
   if (!uid) uid = await net.login();
 }
 function myName() { return ($('nm').value || '').trim().slice(0, 10); }

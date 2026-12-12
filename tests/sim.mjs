@@ -1,8 +1,8 @@
 // CPU 同士で何回も遊ばせて、勝ち負けの割合を見る道具。last-order のフォルダで `node tests/sim.mjs` と打つ。
 // 数字(rules.js の RULES)やマス(map.js)を変えたら、これで半々に近いか確かめる。
 // ほかに、ルールのきまり(逮捕・聞き込み・怪盗は刑事のマスに入れない)も確かめる。
-import * as R from '../rules.js?v=2';
-import { NODES, ADJ, EDGES } from '../map.js?v=2';
+import * as R from '../rules.js?v=3';
+import { NODES, ADJ, EDGES } from '../map.js?v=3';
 
 let bad = 0;
 const ok = (c, msg) => { if (!c) { bad++; console.log('NG:', msg); } };
