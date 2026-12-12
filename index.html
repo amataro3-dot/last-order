@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>LAST ORDER｜Muddy's Games</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#6b4a2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Muddy's Games">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head><body>
+<!-- ルームに入る画面 -->
+<section id="home" class="page">
+ <div class="title"><div class="big">LAST ORDER</div><div class="tag">ラストオーダーまでに、怪盗を捕まえろ！</div></div>
+ <div class="card" style="transform:rotate(-1deg)">
+  <h2>👥 みんなで対戦 <small>2〜8人</small></h2>
+  <p class="lbl">あなたの名前</p><input id="nm" class="in" maxlength="10" autocomplete="off" placeholder="なまえ">
+  <button id="mk" class="bigbtn blue" style="margin:4px 0 12px">ルームを作る</button>
+  <p class="lbl">ルーム番号で入る</p>
+  <div class="row"><input id="rid" class="in" maxlength="4" inputmode="numeric" placeholder="ルーム番号"><button id="jn" class="bigbtn blue" style="width:96px">入る</button></div>
+ </div>
+ <div class="card" style="transform:rotate(1.2deg)">
+  <h2>🎲 ひとりで練習 <small>相手は CPU</small></h2>
+  <p class="lbl">あなたの役</p>
+  <div class="seg" id="srole"></div>
+  <p class="lbl small" id="srolenote"></p>
+  <button id="play" class="bigbtn" style="margin-top:8px">遊ぶ</button>
+ </div>
+ <p class="foot"><a href="howto.html">📖 遊び方</a>　<a href="/">🏠 Muddy's Games</a></p>
+</section>
+
+<!-- ルームの中 -->
+<section id="room" class="page" hidden>
+ <header class="hd"><div class="logo">LAST ORDER</div><div class="turn">ルームの中</div></header>
+ <div class="roomno"><span class="lb">ルーム</span><span class="n" id="rcode"></span><button class="copy" id="rcopy">📋 コピー</button></div>
+ <div class="card" style="transform:rotate(-.8deg)">
+  <h2>👥 メンバー <small id="mcount"></small></h2>
+  <div class="mem" id="mem"></div>
+  <p class="lbl small" id="wlist"></p>
+ </div>
+ <div class="card" style="transform:rotate(.8deg)">
+  <h2>🎩 怪盗の決め方 <small>管理者が決める</small></h2>
+  <div class="seg" id="how"></div>
+  <p class="note" id="hownote"></p>
+  <button id="want" class="bigbtn line"></button>
+ </div>
+ <div class="bar static"><p class="hint" id="gowait">みんなそろったら、スタート</p><div class="btns"><button class="btn sub" id="out">ルームを出る</button><button class="btn go red" id="go">▶ スタート</button></div></div>
+</section>
+
+<!-- ゲーム -->
+<section id="gscr" hidden>
+ <header class="hd"><div class="logo">LAST ORDER</div><div class="badge" id="badge"></div><div class="turn" id="turnbox"></div></header>
+ <div class="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMin meet"></svg>
+  <div class="legend"><span><i class="lw"></i>徒歩</span><span><i style="background:#2f9e57"></i>バス</span><span><i style="background:#e8403a"></i>東横線</span><span><i style="background:#8fc31f"></i>横浜線</span><span><i style="background:#1e73be"></i>ブルーライン</span></div>
+  <div class="sticker" id="sticker" hidden></div>
+ </div>
+ <div class="panel">
+  <div class="memo" id="memo"></div>
+  <div class="tick" id="tick"></div>
+ </div>
+ <div class="bar"><div class="hint" id="hint"></div><div class="chips" id="chips"></div><div class="btns" id="btns"></div></div>
+</section>
+
+<!-- 役が決まる -->
+<div id="role" class="ov" hidden>
+ <div class="wanted"><div class="w-top" id="wtop">今回の怪盗は…</div><div class="w-photo"><div class="hat">🎩</div><div class="q">？</div></div><div class="w-name" id="wname"></div><div class="stamp">怪盗</div><div class="w-sub">ラストオーダー(<span id="wturns"></span>ターン目)まで逃げ切れば、怪盗の勝ち！</div></div>
+ <div class="team" id="team"></div>
+ <div class="bar static"><p class="hint" id="rolehint"></p><div class="btns"><button class="btn go blue" id="roleok">OK</button></div></div>
+</div>
+
+<!-- 結果 -->
+<div id="result" class="ov clear" hidden>
+ <div class="sign" id="sign" hidden><div class="t1">LAST ORDER！</div><div class="t2">本日は閉店しました 🍺</div></div>
+ <div class="res">
+  <h2 id="restitle"></h2><div class="sub" id="ressub"></div>
+  <div class="play"><button class="b" id="pfirst">⏮</button><button class="b" id="pplay">⏸</button><div class="bar2"><i id="pbar"></i></div><span id="pnum"></span><button class="b" id="pend">⏩</button></div>
+  <div class="cap" id="pcap"></div>
+  <div class="stats" id="stats"></div>
+ </div>
+ <div class="bar static"><div class="btns" id="rbtns"></div></div>
+</div>
+
+<div id="toast" hidden></div>
+<script src="backguard.js?v=1"></script>
+<script type="module" src="main.js?v=1"></script>
+</body></html>
