@@ -1,5 +1,5 @@
 // LAST ORDER の地図を描く(SVG)。地図のデータは map.js。
-import { NODES, EDGES, W, H, RIVER, PARKS, LINE_COLOR } from './map.js?v=1';
+import { NODES, EDGES, W, H, RIVER, PARKS, LINE_COLOR } from './map.js?v=2';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PAD = 8;  // 紙のまわり

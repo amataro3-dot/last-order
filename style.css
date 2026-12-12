@@ -87,22 +87,23 @@ a{color:inherit}
 .legend i{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:3px;border-radius:2px}
 .legend .lw{background:repeating-linear-gradient(90deg,#5a5048 0 3px,transparent 3px 6px)}
 .sticker{position:absolute;left:18px;top:52px;background:#d62c2c;color:#fff;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:3px;transform:rotate(-3deg);box-shadow:1px 2px 3px rgba(0,0,0,.35);pointer-events:none}
-.panel{display:flex;gap:8px;padding:6px 10px 0;align-items:flex-start}
+.panel{flex:none;height:96px;display:flex;gap:8px;padding:6px 10px 0;align-items:flex-start}
 .memo{flex:1;min-width:0;background:#fff9c9;box-shadow:2px 3px 5px rgba(0,0,0,.35);transform:rotate(-1.2deg);padding:6px 9px 6px;
- background-image:repeating-linear-gradient(transparent 0 16px,#e3d68c 16px 17px);background-position:0 19px;min-height:62px}
+ background-image:repeating-linear-gradient(transparent 0 16px,#e3d68c 16px 17px);background-position:0 19px;background-attachment:local;height:86px;overflow-y:auto;scrollbar-width:none}
+.memo::-webkit-scrollbar{display:none}
 .memo h3{font-size:10px;color:#c0392b;margin:0 0 1px}
 .memo ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:6px;font-size:11px;line-height:17px}
 .memo li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .memo li span{display:inline-block;width:15px;color:#8a7a50}
 .memo .q{color:#c0392b}.memo .seen{color:#c0392b}
-.tick{width:126px;flex:none;background:#f1efe8;box-shadow:2px 3px 5px rgba(0,0,0,.35);transform:rotate(1.6deg);padding:6px 8px;font-size:11px}
+.tick{width:126px;flex:none;height:86px;overflow:hidden;background:#f1efe8;box-shadow:2px 3px 5px rgba(0,0,0,.35);transform:rotate(1.6deg);padding:6px 8px;font-size:11px}
 .tick h3{font-size:10px;color:#2a6fdb;margin:0 0 1px}
 .tick .r{display:flex;justify-content:space-between;border-bottom:1px dashed #bbb;line-height:17px}
 .tick .r:last-child{border:0}
 .tick .tg{cursor:pointer;border-radius:4px;padding:0 3px;margin:1px -3px}
 .tick .tg.on{background:#b02a78;color:#fff}
 .tick .tg.off{color:#aaa;text-decoration:line-through;cursor:default}
-.chips{display:flex;gap:6px;overflow-x:auto;margin:0 0 6px;scrollbar-width:none}
+.chips{position:absolute;left:10px;right:10px;bottom:4px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;z-index:3;padding:2px 0 4px}
 .chips:empty{display:none}
 .chip{flex:none;background:#fffbe9;border-radius:14px;padding:5px 10px;font-size:12px;font-weight:900;box-shadow:0 2px 0 rgba(0,0,0,.3);white-space:nowrap}
 .chip.on{background:#2a6fdb;color:#fff}
@@ -155,3 +156,5 @@ a{color:inherit}
 #howto .card{max-width:400px;margin:40px auto 100px;font-size:13px;line-height:1.7;font-weight:700}
 #howto ul{padding-left:18px;margin:4px 0 8px}
 #gscr.end .panel,#gscr.end>.bar,#gscr.end .sticker{display:none}
+#gscr>.bar{flex:none;height:calc(86px + env(safe-area-inset-bottom))}
+#gscr .hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:18px}

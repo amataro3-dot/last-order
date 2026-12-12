@@ -1,7 +1,7 @@
 // LAST ORDER 画面の切りかえ・ひとり練習(CPU)・対戦(ルーム)
-import * as R from './rules.js?v=1';
-import { NODES, COP_STARTS } from './map.js?v=1';
-import { mapSvg, VIEW } from './draw.js?v=1';
+import * as R from './rules.js?v=2';
+import { NODES, COP_STARTS } from './map.js?v=2';
+import { mapSvg, VIEW } from './draw.js?v=2';
 
 const $ = id => document.getElementById(id);
 const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }, del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
@@ -112,7 +112,7 @@ function renderMemo() {
   }
   if (V.phase !== 'over' && V.phase !== 'start' && g.log.length < g.turn) h += `<li class="q"><span>${g.turn}</span>❓ ${th ? 'どこへ？' : '考え中…'}</li>`;
   if (V.phase === 'start') h += `<li class="q"><span>S</span>${th ? '🎲 スタートを選ぶ' : '❓ スタートを選んでいます'}</li>`;
-  $('memo').innerHTML = h + '</ol>';
+  const mm = $('memo'); mm.innerHTML = h + '</ol>'; mm.scrollTop = mm.scrollHeight;
 }
 function renderTick() {
   const g = V.g, el = $('tick');
@@ -150,7 +150,7 @@ function renderBar() {
   }
   if (th && V.phase === 'thief') {
     if (sel.pend) {
-      hint.textContent = `${NM(sel.pend.to)} へ、どの乗り物で行く？(乗り物はみんなに見える)`;
+      hint.textContent = `${NM(sel.pend.to)} へ、どの乗り物で行く？(みんなに見える)`;
       chips.innerHTML = sel.pend.ts.map(t => `<button class="chip th" data-tr="${t}">${R.TR_ICON[t]} ${R.TR_NAME[t]}</button>`).join('');
       chips.onclick = e => { const b = e.target.closest('[data-tr]'); if (!b) return; sel.moves.push({ to: sel.pend.to, tr: b.dataset.tr }); sel.pend = null; renderGame(); };
     } else {
@@ -213,7 +213,7 @@ function tellAsks(asks) {
 let RP = null;   // { route, idx, timer, end }
 function showResult(g, names, btnsHtml, onBtns) {
   // g: { cops, log, over, route: [{turn,to,tr}] }
-  stopReplay();
+  stopReplay(); $('toast').hidden = true;
   V = { ...V, phase: 'over', g: { ...g } };
   renderGame();
   const ov = g.over || {}, route = g.route || [];
@@ -350,7 +350,7 @@ let busy = false;        // 怪盗のスマホが判定している
 let lastKey = '';        // 画面の作り直しの目印
 
 async function ensureNet() {
-  if (!net) net = await import('./net.js?v=1');
+  if (!net) net = await import('./net.js?v=2');
   if (!uid) uid = await net.login();
 }
 function myName() { return ($('nm').value || '').trim().slice(0, 10); }
