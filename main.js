@@ -1,7 +1,7 @@
 // LAST ORDER 画面の切りかえ・ひとり練習(CPU)・対戦(ルーム)
-import * as R from './rules.js?v=3';
-import { NODES, COP_STARTS } from './map.js?v=3';
-import { mapSvg, viewFor } from './draw.js?v=3';
+import * as R from './rules.js?v=4';
+import { NODES, COP_STARTS } from './map.js?v=4';
+import { mapSvg, viewFor } from './draw.js?v=4';
 
 const $ = id => document.getElementById(id);
 const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }, del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
@@ -39,7 +39,7 @@ function drawMap(o) {
   $map.setAttribute('viewBox', viewFor(size));
   $map.innerHTML = mapSvg({ ...o, size });
 }
-addEventListener('resize', () => { if (!V) return; if (RP) drawReplay(); else renderGame(); });
+addEventListener('resize', () => { if (!V) return; if (RP) { fitResult(); drawReplay(); } else renderGame(); });
 
 function newSel() {
   sel = V?.role === 'thief' ? { moves: [], dis: false, dbl: false, pend: null } : { piece: V?.mine?.[0] ?? 0, tg: {}, sent: false };
@@ -83,9 +83,16 @@ function renderGame() {
     const seen = [...g.log].reverse().find(e => e.seen);
     if (seen) o.cops.push({ id: seen.seen, color: '#d62c2c', label: seen.turn + '', dim: true });
     if (cp && myTurn()) {
-      const c = g.cops[sel.piece];
-      o.rings = R.copOptions(c).map(x => x.to); o.ringColor = '#2a6fdb'; o.ringFill = 'rgba(42,111,219,.2)';
-      const t = sel.tg[sel.piece]; if (t && t !== 'stay') { o.rings.push(t); o.sel = t; }
+      // 決めたコマは、行き先に画びょうを動かして見せる(もとの場所は点線の輪)
+      o.cops = g.cops.map((c, i) => {
+        const t = sel.tg[i], at = t && t !== 'stay' ? t : c.pos;
+        return { id: at, label: String(i + 1), dim: !V.mine.includes(i) || (sel.piece != null && i !== sel.piece && !t), big: i === sel.piece };
+      });
+      o.moves = V.mine.filter(i => sel.tg[i] && sel.tg[i] !== 'stay').map(i => [g.cops[i].pos, sel.tg[i]]);
+      if (sel.piece != null) {
+        const c = g.cops[sel.piece];
+        o.rings = [...R.copOptions(c).map(x => x.to), c.pos]; o.ringColor = '#2a6fdb'; o.ringFill = 'rgba(42,111,219,.2)';
+      }
     }
   }
   drawMap(o);
@@ -177,23 +184,21 @@ function renderBar2() {
   if (th) { hint.textContent = V.phase === 'cops' ? '刑事が動いています…' : ''; return; }
   if (V.role === 'cop' && V.phase === 'cops') {
     if (sel.sent) { hint.textContent = '✓ 決定しました。ほかの刑事を待っています…'; return; }
-    const c = g.cops[sel.piece];
-    hint.textContent = V.mine.length > 1 ? 'コマを選んで、行き先のマスをタップ' : `${NUM[sel.piece]}(${NM(c.pos)})の刑事を動かします。行き先をタップ`;
-    if (V.mine.length > 1 || V.shared) chips.innerHTML = V.mine.map(i => {
-      const t = sel.tg[i], who = V.movers?.[i];
-      return `<button class="chip${i === sel.piece ? ' on' : ''}${t ? ' done' : ''}" data-p="${i}">${NUM[i]} ${esc(NM(g.cops[i].pos))}${t ? ' → ' + (t === 'stay' ? '待つ' : esc(NM(t))) : ''}${who ? ` <small>(${esc(who)})</small>` : ''}</button>`;
-    }).join('');
-    chips.onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; sel.piece = +b.dataset.p; renderGame(); };
-    btns.innerHTML = `<button class="btn sub" id="b1">ここで待つ</button><button class="btn go" id="b2">決定</button>`;
-    $('b1').onclick = () => { sel.tg[sel.piece] = 'stay'; nextPiece(); renderGame(); };
-    $('b2').onclick = () => { sel.sent = true; V.onCops(V.mine.map(i => [i, sel.tg[i] || 'stay'])); renderGame(); };
+    const n = V.mine.length, done = V.mine.filter(i => sel.tg[i]).length;
+    if (sel.piece != null) {
+      const who = V.movers?.[sel.piece];
+      hint.textContent = `${n > 1 ? NUM[sel.piece] + '：' : ''}行き先の青い輪をタッチ(待つ＝今のマス)${who ? `　${who}が選んだ` : ''}`;
+    } else hint.textContent = n > 1 ? '全部決まったら「決定」(選び直し＝画びょうをタッチ)' : '「決定」を押す(選び直し＝画びょうをタッチ)';
+    btns.innerHTML = `<button class="btn sub" id="b1"${done ? '' : ' disabled'}>やり直す</button><button class="btn go" id="b2"${done === n ? '' : ' disabled'}>決定${n > 1 ? `(${done}/${n})` : ''}</button>`;
+    $('b1').onclick = () => { sel.tg = {}; sel.piece = V.mine[0]; renderGame(); };
+    $('b2').onclick = () => { if (V.mine.some(i => !sel.tg[i])) return; sel.sent = true; V.onCops(V.mine.map(i => [i, sel.tg[i]])); renderGame(); };
     return;
   }
   hint.textContent = V.phase === 'start' ? '怪盗がスタートの場所を選んでいます…' : V.phase === 'thief' ? '怪盗が逃げています…' : V.role === 'watch' ? '観戦しています' : '';
 }
 function nextPiece() {
   const rest = V.mine.filter(i => !sel.tg[i]);
-  if (rest.length) sel.piece = rest[0];
+  sel.piece = rest.length ? rest[0] : null;
 }
 $map.addEventListener('click', e => {
   const n = e.target.closest('.node'); if (!n || !V || !myTurn()) return;
@@ -205,11 +210,15 @@ $map.addEventListener('click', e => {
     if (o.ts.length > 1) sel.pend = { to: id, ts: o.ts }; else { sel.pend = null; sel.moves.push({ to: id, tr: o.ts[0] }); }
     renderGame();
   } else {
-    const c = V.g.cops[sel.piece];
-    if (!R.copOptions(c).some(x => x.to === id)) return;
-    sel.tg[sel.piece] = sel.tg[sel.piece] === id ? undefined : id;
-    if (sel.tg[sel.piece]) nextPiece();
-    renderGame();
+    const g = V.g;
+    if (sel.piece != null) {
+      const c = g.cops[sel.piece];
+      if (id === c.pos) { sel.tg[sel.piece] = 'stay'; nextPiece(); renderGame(); return; }
+      if (R.copOptions(c).some(x => x.to === id)) { sel.tg[sel.piece] = id; nextPiece(); renderGame(); return; }
+    }
+    // 自分のコマ(の画びょう)をタッチ → そのコマを選び直す
+    const hit = V.mine.find(i => { const t = sel.tg[i]; return (t && t !== 'stay' ? t : g.cops[i].pos) === id; });
+    if (hit != null) { delete sel.tg[hit]; sel.piece = hit; renderGame(); }
   }
 });
 
@@ -249,6 +258,7 @@ function showResult(g, names, btnsHtml, onBtns) {
   $('stats').innerHTML = st.map(s => `<span>${esc(s)}</span>`).join('');
   $('rbtns').innerHTML = btnsHtml; onBtns();
   $('result').hidden = false;
+  fitResult();
   RP = { route, idx: 0, timer: 0, g };
   if (route.length) playReplay(true); else drawReplay();
 }
@@ -291,7 +301,13 @@ function stopReplay() { if (RP) { clearInterval(RP.timer); RP = null; } }
 $('pfirst').onclick = () => { if (!RP) return; clearInterval(RP.timer); RP.timer = 0; RP.idx = 0; drawReplay(); };
 $('pend').onclick = () => { if (!RP) return; clearInterval(RP.timer); RP.timer = 0; RP.idx = Math.max(0, RP.route.length - 1); drawReplay(); };
 $('pplay').onclick = () => { if (!RP) return; if (RP.timer) { clearInterval(RP.timer); RP.timer = 0; drawReplay(); } else playReplay(false); };
-function hideResult() { stopReplay(); $('result').hidden = true; }
+function hideResult() { stopReplay(); $('result').hidden = true; $('gscr').style.paddingBottom = ''; }
+// 結果のカードとボタンの高さだけ、地図を上にちぢめる(かぶらないように)
+function fitResult() {
+  const res = document.querySelector('#result .res'), bar = document.querySelector('#result .bar');
+  const h = Math.ceil(innerHeight - res.getBoundingClientRect().top) + 6;
+  $('gscr').style.paddingBottom = h + 'px';
+}
 
 // ================= ひとりで練習(CPU) =================
 let soloRole = LS.get('lo_role') === 'cop' ? 'cop' : 'thief';
@@ -360,7 +376,7 @@ let busy = false;        // 怪盗のスマホが判定している
 let lastKey = '';        // 画面の作り直しの目印
 
 async function ensureNet() {
-  if (!net) net = await import('./net.js?v=3');
+  if (!net) net = await import('./net.js?v=4');
   if (!uid) uid = await net.login();
 }
 function myName() { return ($('nm').value || '').trim().slice(0, 10); }

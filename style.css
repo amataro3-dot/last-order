@@ -145,16 +145,16 @@ a{color:inherit}
 .sign.small{top:58px;transform:rotate(-4deg) scale(.55);opacity:.9}
 .sign .t1{font-size:22px;font-weight:900;color:#e3b23c;letter-spacing:1px}
 .sign .t2{font-size:12px;margin-top:2px}
-.res{position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;background:#f5edd6;box-shadow:2px 4px 10px rgba(0,0,0,.5);padding:10px 12px;transform:rotate(-.6deg)}
-.res h2{font-size:18px;font-weight:900;margin:0 0 2px}
-.res .sub{font-size:12px;color:#5a4a30}
-.play{display:flex;align-items:center;gap:6px;margin-top:8px;background:#2b2118;color:#fff;border-radius:8px;padding:6px 8px;font-size:12px}
+.res{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;background:#f5edd6;box-shadow:2px 4px 10px rgba(0,0,0,.5);padding:8px 12px;transform:rotate(-.4deg)}
+.res h2{font-size:16px;font-weight:900;margin:0 0 1px}
+.res .sub{font-size:11.5px;color:#5a4a30}
+.play{display:flex;align-items:center;gap:6px;margin-top:6px;background:#2b2118;color:#fff;border-radius:8px;padding:6px 8px;font-size:12px}
 .play .b{width:30px;height:26px;border-radius:6px;background:#4a3a2a;color:#fff;font-size:12px}
 .play .bar2{flex:1;height:6px;border-radius:3px;background:#5a4a3a;position:relative}
 .play .bar2 i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#d62c2c}
-.cap{margin-top:6px;font-size:12.5px;min-height:18px}
+.cap{margin-top:4px;font-size:12px;min-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cap b{color:#d62c2c}
-.stats{display:flex;gap:6px;margin-top:6px;font-size:11px;color:#5a4a30;flex-wrap:wrap}
+.stats{display:flex;gap:5px;margin-top:4px;font-size:10.5px;color:#5a4a30;flex-wrap:wrap}
 .stats span{background:#fff;border:1px solid #d8ccae;border-radius:10px;padding:1px 8px}
 
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:rgba(30,20,10,.92);color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;z-index:30;max-width:90%;text-align:center}
@@ -166,3 +166,7 @@ a{color:inherit}
 #gscr .btn{height:44px}
 #gscr .hint{margin-bottom:5px}
 #gscr .hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:18px}
+/* 地図の上の輪・画びょう・線は、タッチをじゃましない(下のマスに届く) */
+#map *{pointer-events:none}
+#map .node,#map .node *{pointer-events:auto}
+#gscr.end .legend{display:none}

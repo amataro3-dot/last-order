@@ -1,6 +1,6 @@
 // LAST ORDER の地図を描く(SVG)。地図のデータは map.js。
 // 画面の大きさ(size: { w, h })をもらうと、マスの位置をその形に合わせてのばす(マスと文字の大きさは変えない)。
-import { NODES, EDGES, W, H, RIVER, PARKS, LINE_COLOR } from './map.js?v=3';
+import { NODES, EDGES, W, H, RIVER, PARKS, LINE_COLOR } from './map.js?v=4';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PAD = 6;   // 紙のまわり
@@ -76,8 +76,10 @@ export function mapSvg(o = {}) {
   for (const id of o.rings || []) { const p = P(id); s += `<circle class="ring" cx="${p.x}" cy="${p.y}" r="17" fill="${id === o.sel ? (o.ringFill || 'rgba(176,42,120,.2)') : 'none'}" stroke="${o.ringColor || '#b02a78'}" stroke-width="${id === o.sel ? 3 : 2.2}" stroke-dasharray="${id === o.sel ? '0' : '4 3'}"/>`; }
   if (o.labels) for (const [id, t] of Object.entries(o.labels)) { const p = P(id); s += `<g transform="translate(${p.x - 26},${p.y - 24})"><circle r="10" fill="#b02a78"/><text y="4" font-size="11" text-anchor="middle" fill="#fff" font-weight="900">${esc(t)}</text></g>`; }
   s += `</g></g>`;
+  // 刑事の動き(選んでいるとき): もとの場所から行き先へ点線
+  for (const [a, b] of o.moves || []) { const p = P(a), q = P(b); s += `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="#2a6fdb" stroke-width="2.4" stroke-dasharray="5 3"/><circle cx="${p.x}" cy="${p.y}" r="13" fill="none" stroke="#2a6fdb" stroke-width="1.6" stroke-dasharray="3 3"/>`; }
   // 画びょう
-  for (const c of o.cops || []) { if (!NODES[c.id]) continue; const p = P(c.id); s += `<g opacity="${c.dim ? .45 : 1}">${pin(p.x + (c.dx || 0), p.y, c.color || '#2a6fdb', 1, c.label)}</g>`; }
+  for (const c of o.cops || []) { if (!NODES[c.id]) continue; const p = P(c.id); s += `<g opacity="${c.dim ? .45 : 1}">${pin(p.x + (c.dx || 0), p.y, c.color || '#2a6fdb', c.big ? 1.35 : 1, c.label)}</g>`; }
   if (o.thief) { const p = P(o.thief); s += pin(p.x, p.y, '#d62c2c', 1.35); }
   if (o.stamp) { const p = P(o.stamp); s += `<g transform="translate(${Math.min(p.x + 30, PW - 120)},${p.y - 10}) rotate(-14)"><rect x="-6" y="-26" width="104" height="40" rx="6" fill="rgba(255,255,255,.6)" stroke="#d62c2c" stroke-width="4"/><text x="46" y="6" font-size="26" font-weight="900" fill="#d62c2c" text-anchor="middle">逮捕！</text></g>`; }
   return s;

@@ -1,5 +1,5 @@
 // LAST ORDER のルール(画面なし)。ひとり練習・対戦・CPU 同士のテストで同じものを使う。
-import { NODES, ADJ, COP_STARTS } from './map.js?v=3';
+import { NODES, ADJ, COP_STARTS } from './map.js?v=4';
 
 // 数字(遊んでみて変える)
 export const RULES = {
